@@ -1,0 +1,184 @@
+
+<div class="container">
+
+  <h1>Employee Management System</h1>
+
+  <div class="header">
+
+    <h2>Employee Records</h2>
+
+    <div class="header-actions">
+
+      <button (click)="logout()">
+        Logout
+      </button>
+
+      @if (isAdmin()) {
+        <button routerLink="/employees/add">
+          + Add Employee
+        </button>
+      }
+
+    </div>
+
+  </div>
+
+  <!-- Search and Page Size -->
+  <div class="table-controls">
+
+    <input
+      type="text"
+      placeholder="Search name, email or department..."
+      [(ngModel)]="searchTerm"
+      (ngModelChange)="onSearch()">
+
+    <div class="page-size">
+
+      <label>Records per page:</label>
+
+      <select
+        [(ngModel)]="pageSize"
+        (ngModelChange)="onPageSizeChange()">
+
+        <option [ngValue]="5">5</option>
+        <option [ngValue]="10">10</option>
+        <option [ngValue]="20">20</option>
+        <option [ngValue]="50">50</option>
+
+      </select>
+
+    </div>
+
+  </div>
+
+  <!-- Success Message -->
+  @if (successMessage) {
+    <p class="success-message">{{ successMessage }}</p>
+  }
+
+  <!-- Error Message -->
+  @if (errorMessage) {
+    <p class="error-message">{{ errorMessage }}</p>
+  }
+
+  <!-- Employee Table -->
+  <table>
+
+    <thead>
+
+      <tr>
+        <th>ID</th>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Department</th>
+        <th>Salary</th>
+
+        @if (isAdmin()) {
+          <th>Actions</th>
+        }
+
+      </tr>
+
+    </thead>
+
+    <tbody>
+
+      @for (emp of employees; track emp.id) {
+
+        <tr>
+
+          <td>{{ emp.id }}</td>
+          <td>{{ emp.name }}</td>
+          <td>{{ emp.email }}</td>
+          <td>{{ emp.department }}</td>
+          <td>{{ emp.salary }}</td>
+
+          @if (isAdmin()) {
+
+            <td class="action-buttons">
+
+              <button
+                class="update-btn"
+                [routerLink]="['/employees/edit', emp.id]">
+                Update
+              </button>
+
+              <button
+                class="delete-btn"
+                (click)="deleteEmployee(emp.id!)">
+                Delete
+              </button>
+
+            </td>
+
+          }
+
+        </tr>
+
+      } @empty {
+
+        <tr>
+          <td [attr.colspan]="isAdmin() ? 6 : 5">
+            No employees found.
+          </td>
+        </tr>
+
+      }
+
+    </tbody>
+
+  </table>
+
+  <!-- Record Information -->
+  <div class="pagination-info">
+
+    Showing
+    {{ totalElements === 0 ? 0 : currentPage * pageSize + 1 }}
+    to
+    {{ currentPage * pageSize + employees.length }}
+    of {{ totalElements }} employees
+
+  </div>
+
+  <!-- Pagination -->
+  <div class="pagination">
+
+    <button
+      (click)="goToPage(0)"
+      [disabled]="currentPage === 0 || totalPages === 0">
+      First
+    </button>
+
+    <button
+      (click)="previousPage()"
+      [disabled]="currentPage === 0">
+      Previous
+    </button>
+
+    @for (page of pageNumbers; track page) {
+
+      <button
+        [class.active]="currentPage === page"
+        (click)="goToPage(page)">
+
+        {{ page + 1 }}
+
+      </button>
+
+    }
+
+    <button
+      (click)="nextPage()"
+      [disabled]="currentPage >= totalPages - 1">
+      Next
+    </button>
+
+    <button
+      (click)="goToPage(totalPages - 1)"
+      [disabled]="currentPage >= totalPages - 1 || totalPages === 0">
+      Last
+    </button>
+
+  </div>
+
+</div>
